@@ -1,5 +1,8 @@
 # Omnichannel Free-Shipping Threshold & Tiered Pricing A/B Workbench
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://retail-ab-pricing-w-shu4esxbnjjjgdqd6vgfvt.streamlit.app/)
+**Live Demo:** https://retail-ab-pricing-w-shu4esxbnjjjgdqd6vgfvt.streamlit.app/
+
 An interactive **Product & Pricing Experimentation Workbench** built with Python, Streamlit, Plotly, Pandas, and SciPy across 24,000 randomized e-commerce sessions.
 
 ---
