@@ -1,4 +1,4 @@
-"""Streamlit Experimentation Workbench for Free-Shipping Threshold & Tiered Pricing A/B Test."""
+"""Free-Shipping A/B Test Analysis — Streamlit Application."""
 
 from __future__ import annotations
 
@@ -23,8 +23,7 @@ from src.experiment import (
 DATA_DIR = Path(__file__).parent / "data"
 
 st.set_page_config(
-    page_title="Omnichannel Pricing & Shipping A/B Workbench",
-    page_icon="🧪",
+    page_title="Shipping A/B Test Analysis",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -32,34 +31,186 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
-    div[data-testid="stMetric"] {
-        background-color: #111827;
-        border: 1px solid #1F2937;
-        border-radius: 10px;
-        padding: 14px 18px;
+    .stApp {
+        background-color: #FFFFFF;
+        color: #111827;
     }
-    .guide-card {
-        background-color: #111827;
-        border: 1px solid #1F2937;
-        border-left: 4px solid #38BDF8;
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2.5rem;
+        max-width: 1200px;
+    }
+    section[data-testid="stSidebar"] {
+        background-color: #F9FAFB;
+        border-right: 1px solid #E5E7EB;
+    }
+    .app-header {
+        margin-bottom: 1.25rem;
+    }
+    .app-header h1 {
+        font-size: 1.65rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #111827;
+        margin: 0 0 0.25rem 0;
+        line-height: 1.25;
+    }
+    .app-header p {
+        font-size: 0.925rem;
+        color: #6B7280;
+        margin: 0;
+        line-height: 1.45;
+    }
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        padding: 14px 16px;
+        font-variant-numeric: tabular-nums;
+    }
+    div[data-testid="stMetricLabel"] p {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #6B7280;
+    }
+    div[data-testid="stMetricValue"] {
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: #111827;
+        font-variant-numeric: tabular-nums;
+    }
+    div[data-testid="stMetricDelta"] {
+        font-size: 0.78rem;
+        font-variant-numeric: tabular-nums;
+    }
+    /* Crisp underline-tab navigation via horizontal st.radio */
+    div[data-testid="stRadio"] > div[role="radiogroup"] {
+        display: flex;
+        flex-direction: row;
+        gap: 1.5rem;
+        border-bottom: 1px solid #E5E7EB;
+        padding-bottom: 0;
+        margin-top: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    div[data-testid="stRadio"] div[role="radiogroup"] > label {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 2px solid transparent !important;
+        border-radius: 0 !important;
+        padding: 0.55rem 0.15rem !important;
+        margin: 0 !important;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    div[data-testid="stRadio"] div[role="radiogroup"] > label > div:first-child {
+        display: none !important;
+    }
+    div[data-testid="stRadio"] div[role="radiogroup"] > label p {
+        font-size: 0.9rem !important;
+        font-weight: 500 !important;
+        color: #6B7280 !important;
+        margin: 0 !important;
+    }
+    div[data-testid="stRadio"] div[role="radiogroup"] > label:hover p {
+        color: #111827 !important;
+    }
+    div[data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) {
+        border-bottom: 2px solid #2563EB !important;
+    }
+    div[data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) p {
+        color: #2563EB !important;
+        font-weight: 600 !important;
+    }
+    .section-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0.5rem 0 0.75rem 0;
+        letter-spacing: -0.01em;
+    }
+    .status-banner {
+        background-color: #F9FAFB;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 1.1rem;
+        font-size: 0.88rem;
+        color: #111827;
+        line-height: 1.5;
+    }
+    .note-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E5E7EB;
         border-radius: 8px;
         padding: 16px 20px;
         margin-bottom: 12px;
     }
-    .guide-card h4 { margin: 0 0 6px 0; color: #38BDF8; font-size: 1.05rem; }
-    .guide-card p { margin: 0; color: #E2E8F0; line-height: 1.5; font-size: 0.95rem; }
-    .decision-box {
-        background-color: #111827;
-        border: 1px solid #1F2937;
-        border-radius: 10px;
+    .note-card h4 {
+        margin: 0 0 6px 0;
+        color: #111827;
+        font-size: 0.98rem;
+        font-weight: 600;
+    }
+    .note-card p {
+        margin: 0;
+        color: #4B5563;
+        line-height: 1.55;
+        font-size: 0.9rem;
+    }
+    .decision-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
         padding: 18px 22px;
         margin-bottom: 16px;
+    }
+    hr.hairline {
+        border: none;
+        border-top: 1px solid #E5E7EB;
+        margin: 1.25rem 0;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def style_chart(fig: go.Figure, title: str, yaxis_title: str = "", xaxis_title: str = "", height: int = 360) -> go.Figure:
+    """Apply restrained light-minimalist styling to Plotly figures."""
+    fig.update_layout(
+        title=dict(text=title, font=dict(size=14, color="#111827"), x=0, xanchor="left"),
+        template="plotly_white",
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#111827", family="sans-serif", size=12),
+        xaxis=dict(
+            showgrid=False,
+            linecolor="#E5E7EB",
+            tickfont=dict(color="#6B7280"),
+            title_font=dict(color="#4B5563"),
+            title=xaxis_title,
+        ),
+        yaxis=dict(
+            gridcolor="#F3F4F6",
+            zerolinecolor="#E5E7EB",
+            tickfont=dict(color="#6B7280"),
+            title_font=dict(color="#4B5563"),
+            title=yaxis_title,
+        ),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            font=dict(size=11, color="#4B5563"),
+            title_text="",
+        ),
+        height=height,
+        margin=dict(t=52, b=32, l=16, r=16),
+    )
+    return fig
 
 
 @st.cache_data
@@ -72,12 +223,12 @@ def load_sessions() -> pd.DataFrame:
 
 raw_df = load_sessions()
 
-# Sidebar Filters & SRM Bug Toggle
-st.sidebar.title("Experiment Controls")
+# Sidebar Filters & SRM Check Toggle
+st.sidebar.markdown("### Filters")
 simulate_srm = st.sidebar.toggle(
     "Inject Simulated SRM Bug",
     value=False,
-    help="Educational toggle: drops ~22% of Treatment Mobile sessions to simulate a telemetry/bucketing bug.",
+    help="Drops ~22% of Treatment Mobile sessions to illustrate a routing/telemetry imbalance.",
 )
 
 working_df = inject_simulated_srm(raw_df) if simulate_srm else raw_df.copy()
@@ -95,8 +246,8 @@ selected_buyers = st.sidebar.multiselect(
 
 st.sidebar.markdown("---")
 st.sidebar.caption(
-    "Control: Flat $49 Free-Shipping Threshold | "
-    "Treatment: $59 Threshold + Smart Bundle Nudge (24,000 sessions)."
+    "Control: Flat $49 free-shipping threshold. "
+    "Treatment: $59 threshold + bundle prompt (24,000 sessions)."
 )
 
 if not selected_devices or not selected_buyers:
@@ -117,13 +268,18 @@ metrics_df = analyze_ab_metrics(df_f)
 seg_df = segment_breakdown(df_f)
 decision_info = generate_decision(srm_res, metrics_df, seg_df)
 
-# Header & Top KPI Cards
-st.title("Omnichannel Free-Shipping Threshold A/B Workbench")
-st.caption(
-    "Control ($49 Flat Threshold) vs. Treatment ($59 Threshold + Smart Bundle Nudge) — "
-    "SRM Diagnostics, Guardrails & Heterogeneous Segment Effects."
+# Header
+st.markdown(
+    """
+    <div class="app-header">
+        <h1>Free-Shipping A/B Test Analysis</h1>
+        <p>Control ($49 flat threshold) vs. Treatment ($59 threshold + bundle prompt) across 24,000 randomized sessions.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
+# Top KPI Row
 m_idx = metrics_df.set_index("Metric")
 cr_row = m_idx.loc["Conversion Rate"]
 aov_row = m_idx.loc["Average Order Value (AOV)"]
@@ -131,7 +287,7 @@ ret_row = m_idx.loc["Return Rate (Guardrail)"]
 prof_row = m_idx.loc["Net Profit per Session (North Star)"]
 
 k1, k2, k3, k4, k5 = st.columns(5)
-k1.metric("Sessions Analyzed", f"{srm_res['total_n']:,}", delta=f"{srm_res['treatment_share']*100:.1f}% Treat")
+k1.metric("Sessions Analyzed", f"{srm_res['total_n']:,}", delta=f"{srm_res['treatment_share']*100:.1f}% Treat", delta_color="off")
 k2.metric(
     "Conversion Rate",
     f"{cr_row['Treatment']*100:.2f}%",
@@ -154,33 +310,43 @@ k5.metric(
     delta=f"${prof_row['Abs Lift']:+.3f} (p={prof_row['p_value']:.3f})",
 )
 
-st.markdown("---")
-
-tab1, tab2, tab3, tab4 = st.tabs(
-    [
-        "Experiment Health & Headline Lift",
-        "Segment Deep-Dive & Simpson's Paradox",
-        "Power & Shipping Economics Calculator",
-        "Executive Decision Memo & Stats Guide",
-    ]
+# Top Horizontal Navigation
+VIEWS = ["Test Results", "Segments", "Power & Margin", "Notes"]
+active_view = st.radio(
+    "Navigation",
+    options=VIEWS,
+    horizontal=True,
+    label_visibility="collapsed",
 )
 
 # ------------------------------------------------------------------
-# TAB 1: Experiment Health & Headline Lift
+# VIEW 1: Test Results
 # ------------------------------------------------------------------
-with tab1:
+if active_view == "Test Results":
     if srm_res["srm_detected"]:
-        st.error(
-            f"**{srm_res['status']}** — Control: {srm_res['control_n']:,} ({srm_res['control_share']*100:.2f}%) | "
-            f"Treatment: {srm_res['treatment_n']:,} ({srm_res['treatment_share']*100:.2f}%) | "
-            f"Chi² = {srm_res['chi2_stat']:.2f}, p = {srm_res['p_value']:.4f}. "
-            "Do not trust headline lifts when SRM is present!"
+        st.markdown(
+            f"""
+            <div class="status-banner" style="border-left: 3px solid #DC2626;">
+                <strong style="color:#DC2626;">SRM Check Failed ({srm_res['status']})</strong> —
+                Control: {srm_res['control_n']:,} ({srm_res['control_share']*100:.2f}%) |
+                Treatment: {srm_res['treatment_n']:,} ({srm_res['treatment_share']*100:.2f}%) |
+                Chi2 = {srm_res['chi2_stat']:.2f}, p = {srm_res['p_value']:.4f}.
+                Headline lifts are biased when sample ratio mismatch is present.
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
     else:
-        st.success(
-            f"**SRM Check: {srm_res['status']}** — Control: {srm_res['control_n']:,} ({srm_res['control_share']*100:.2f}%) | "
-            f"Treatment: {srm_res['treatment_n']:,} ({srm_res['treatment_share']*100:.2f}%) | "
-            f"Chi² = {srm_res['chi2_stat']:.2f}, p = {srm_res['p_value']:.4f}"
+        st.markdown(
+            f"""
+            <div class="status-banner" style="border-left: 3px solid #059669;">
+                <strong style="color:#059669;">SRM Check Passed</strong> —
+                Control: {srm_res['control_n']:,} ({srm_res['control_share']*100:.2f}%) |
+                Treatment: {srm_res['treatment_n']:,} ({srm_res['treatment_share']*100:.2f}%) |
+                Chi2 = {srm_res['chi2_stat']:.2f}, p = {srm_res['p_value']:.4f}
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 
     # 95% Confidence Interval Forest Plot (Relative Lift %)
@@ -195,9 +361,9 @@ with tab1:
         if not r["Significant"]:
             colors.append("#94A3B8")
         elif "Return Rate" in r["Metric"]:
-            colors.append("#F43F5E" if r["Abs Lift"] > 0 else "#10B981")
+            colors.append("#DC2626" if r["Abs Lift"] > 0 else "#059669")
         else:
-            colors.append("#10B981" if r["Abs Lift"] > 0 else "#F43F5E")
+            colors.append("#059669" if r["Abs Lift"] > 0 else "#DC2626")
 
     fig_forest = go.Figure()
     fig_forest.add_trace(
@@ -207,32 +373,34 @@ with tab1:
             mode="markers+text",
             text=plot_df["Rel Lift %"].map(lambda v: f"{v:+.1f}%"),
             textposition="top center",
-            marker=dict(size=12, color=colors),
+            textfont=dict(color="#111827", size=11),
+            marker=dict(size=10, color=colors),
             error_x=dict(
                 type="data",
                 symmetric=False,
                 array=plot_df["Err Plus"],
                 arrayminus=plot_df["Err Minus"],
-                color="#38BDF8",
-                thickness=2,
+                color="#1F2937",
+                thickness=1.6,
             ),
             name="Relative Lift (95% CI)",
         )
     )
-    fig_forest.add_vline(x=0, line_dash="dash", line_color="#64748B")
-    fig_forest.update_layout(
-        title="95% Confidence Interval Forest Plot (Relative Lift % vs. Control)",
-        template="plotly_dark",
-        paper_bgcolor="#0B1120",
-        plot_bgcolor="#111827",
+    fig_forest.add_vline(x=0, line_dash="dash", line_color="#94A3B8", line_width=1.2)
+    style_chart(
+        fig_forest,
+        "95% Confidence Interval Forest Plot (Relative Lift % vs. Control)",
         xaxis_title="Relative Lift vs. Control (%)",
-        yaxis=dict(autorange="reversed"),
-        height=360,
-        margin=dict(t=50, b=40, l=20, r=20),
+        height=350,
+    )
+    fig_forest.update_layout(
+        yaxis=dict(autorange="reversed", gridcolor="#F3F4F6"),
+        xaxis=dict(gridcolor="#F3F4F6", showgrid=True),
+        showlegend=False,
     )
     st.plotly_chart(fig_forest, use_container_width=True)
 
-    st.subheader("Headline Hypothesis Test Scorecard")
+    st.markdown('<div class="section-title">Hypothesis Test Scorecard</div>', unsafe_allow_html=True)
     formatted_rows = []
     for _, r in metrics_df.iterrows():
         if r["Format"] == "rate":
@@ -256,21 +424,26 @@ with tab1:
                 "Relative Lift": f"{r['Rel Lift %']:+.2f}%",
                 "95% Confidence Interval": ci_str,
                 "p-value": f"{r['p_value']:.4f}",
-                "Stat. Significant (α=0.05)": "Yes" if r["Significant"] else "No",
+                "Significant (alpha=0.05)": "Yes" if r["Significant"] else "No",
             }
         )
     st.dataframe(pd.DataFrame(formatted_rows), use_container_width=True, hide_index=True)
 
 # ------------------------------------------------------------------
-# TAB 2: Segment Deep-Dive & Simpson's Paradox
+# VIEW 2: Segments
 # ------------------------------------------------------------------
-with tab2:
-    st.info(
-        "**Why Blended Averages Mislead (Heterogeneous Treatment Effects & Simpson's Paradox):** "
-        "At the aggregate level, Net Profit per Session appears statistically inconclusive and Conversion Rate "
-        "looks flat. Segmenting by `Device × Buyer Type` reveals that **Repeat** shoppers spend into the $59 "
-        "bundle threshold profitably, whereas **New** shoppers (especially on Mobile) abandon carts and pad "
-        "orders with return-prone items."
+elif active_view == "Segments":
+    st.markdown(
+        """
+        <div class="status-banner" style="border-left: 3px solid #2563EB;">
+            <strong>Heterogeneous Segment Effects:</strong>
+            At the blended level, Net Profit per Session is inconclusive and Conversion Rate looks flat.
+            Breaking results out by <code>Device x Buyer Type</code> shows that <strong>Repeat</strong> buyers
+            spend up to the $59 threshold profitably, while <strong>New</strong> shoppers abandon carts
+            and return padded items at higher rates.
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     s_left, s_right = st.columns(2)
@@ -278,60 +451,58 @@ with tab2:
     blended_cr_lift_pp = float(cr_row["Abs Lift"] * 100.0)
 
     with s_left:
-        fig_seg_prof = px.bar(
-            seg_df,
-            x="Segment",
-            y="Profit/Sess Lift ($)",
-            color="Profit/Sess Lift ($)",
-            color_continuous_scale=["#F43F5E", "#F59E0B", "#10B981"],
-            text=seg_df["Profit/Sess Lift ($)"].map(lambda v: f"${v:+.2f}"),
-            title="Net Profit / Session Lift ($) by Segment vs. Blended Average",
+        prof_colors = ["#059669" if v > 0 else "#DC2626" for v in seg_df["Profit/Sess Lift ($)"]]
+        fig_seg_prof = go.Figure(
+            go.Bar(
+                x=seg_df["Segment"],
+                y=seg_df["Profit/Sess Lift ($)"],
+                marker_color=prof_colors,
+                text=seg_df["Profit/Sess Lift ($)"].map(lambda v: f"${v:+.2f}"),
+                textposition="outside",
+                textfont=dict(color="#111827", size=11),
+            )
         )
         fig_seg_prof.add_hline(
             y=blended_profit_lift,
             line_dash="dash",
-            line_color="#38BDF8",
-            annotation_text=f"Blended Lift: ${blended_profit_lift:+.2f}",
+            line_color="#1F2937",
+            line_width=1.2,
+            annotation_text=f"Blended: ${blended_profit_lift:+.2f}",
             annotation_position="top right",
+            annotation_font=dict(color="#4B5563", size=11),
         )
-        fig_seg_prof.add_hline(y=0, line_color="#64748B")
-        fig_seg_prof.update_traces(textposition="outside")
-        fig_seg_prof.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#0B1120",
-            plot_bgcolor="#111827",
-            coloraxis_showscale=False,
-        )
+        fig_seg_prof.add_hline(y=0, line_color="#E5E7EB", line_width=1)
+        style_chart(fig_seg_prof, "Net Profit / Session Lift ($) by Segment", yaxis_title="Lift ($ / Session)")
+        fig_seg_prof.update_layout(showlegend=False)
         st.plotly_chart(fig_seg_prof, use_container_width=True)
 
     with s_right:
-        fig_seg_cr = px.bar(
-            seg_df,
-            x="Segment",
-            y="CR Lift (pp)",
-            color="CR Lift (pp)",
-            color_continuous_scale=["#F43F5E", "#F59E0B", "#10B981"],
-            text=seg_df["CR Lift (pp)"].map(lambda v: f"{v:+.2f} pp"),
-            title="Conversion Rate Lift (pp) by Segment vs. Blended Average",
+        cr_colors = ["#059669" if v > 0 else "#DC2626" for v in seg_df["CR Lift (pp)"]]
+        fig_seg_cr = go.Figure(
+            go.Bar(
+                x=seg_df["Segment"],
+                y=seg_df["CR Lift (pp)"],
+                marker_color=cr_colors,
+                text=seg_df["CR Lift (pp)"].map(lambda v: f"{v:+.2f} pp"),
+                textposition="outside",
+                textfont=dict(color="#111827", size=11),
+            )
         )
         fig_seg_cr.add_hline(
             y=blended_cr_lift_pp,
             line_dash="dash",
-            line_color="#38BDF8",
-            annotation_text=f"Blended CR Lift: {blended_cr_lift_pp:+.2f} pp",
+            line_color="#1F2937",
+            line_width=1.2,
+            annotation_text=f"Blended: {blended_cr_lift_pp:+.2f} pp",
             annotation_position="top right",
+            annotation_font=dict(color="#4B5563", size=11),
         )
-        fig_seg_cr.add_hline(y=0, line_color="#64748B")
-        fig_seg_cr.update_traces(textposition="outside")
-        fig_seg_cr.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#0B1120",
-            plot_bgcolor="#111827",
-            coloraxis_showscale=False,
-        )
+        fig_seg_cr.add_hline(y=0, line_color="#E5E7EB", line_width=1)
+        style_chart(fig_seg_cr, "Conversion Rate Lift (pp) by Segment", yaxis_title="Lift (percentage points)")
+        fig_seg_cr.update_layout(showlegend=False)
         st.plotly_chart(fig_seg_cr, use_container_width=True)
 
-    st.subheader("Segment-Level Experiment Scorecard (Device × Buyer Type)")
+    st.markdown('<div class="section-title">Segment Scorecard (Device x Buyer Type)</div>', unsafe_allow_html=True)
     seg_cols = [
         "Segment",
         "Sessions",
@@ -366,17 +537,17 @@ with tab2:
     )
 
 # ------------------------------------------------------------------
-# TAB 3: Power & Shipping Economics Calculator
+# VIEW 3: Power & Margin
 # ------------------------------------------------------------------
-with tab3:
+elif active_view == "Power & Margin":
     p_left, p_right = st.columns(2)
 
     with p_left:
-        st.subheader("Sample Size & Statistical Power Planner")
+        st.markdown('<div class="section-title">Sample Size &amp; Power Planner</div>', unsafe_allow_html=True)
         base_cr_pct = st.slider("Baseline Conversion Rate (%)", 1.0, 20.0, 5.9, 0.1)
         mde_rel_pct = st.slider("Minimum Detectable Effect — Relative Lift (%)", 2.0, 30.0, 10.0, 1.0)
-        alpha_val = st.selectbox("Significance Level (α)", [0.01, 0.05, 0.10], index=1)
-        power_val = st.slider("Statistical Power (1 - β)", 0.70, 0.95, 0.80, 0.05)
+        alpha_val = st.selectbox("Significance Level (alpha)", [0.01, 0.05, 0.10], index=1)
+        power_val = st.slider("Statistical Power (1 - beta)", 0.70, 0.95, 0.80, 0.05)
 
         pwr = required_sample_size(
             baseline_cr=base_cr_pct / 100.0,
@@ -386,7 +557,7 @@ with tab3:
         )
         pc1, pc2 = st.columns(2)
         pc1.metric("Required Sessions / Variant", f"{pwr['n_per_variant']:,}")
-        pc2.metric("Total Experiment Sessions (50/50)", f"{pwr['total_sample_size']:,}")
+        pc2.metric("Total Sessions (50/50)", f"{pwr['total_sample_size']:,}")
 
         mde_grid = np.linspace(3.0, 25.0, 23)
         n_grid = [
@@ -399,18 +570,18 @@ with tab3:
             x=mde_grid,
             y=n_grid,
             markers=True,
-            title="Total Required Sample Size vs. Relative MDE (%)",
-            labels={"x": "Relative MDE (%)", "y": "Total Sessions Required"},
+            color_discrete_sequence=["#2563EB"],
         )
-        fig_pwr.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#0B1120",
-            plot_bgcolor="#111827",
+        style_chart(
+            fig_pwr,
+            "Required Sample Size vs. Relative MDE (%)",
+            yaxis_title="Total Sessions Required",
+            xaxis_title="Relative MDE (%)",
         )
         st.plotly_chart(fig_pwr, use_container_width=True)
 
     with p_right:
-        st.subheader("Carrier Shipping Cost Sensitivity Simulator")
+        st.markdown('<div class="section-title">Carrier Shipping Cost Sensitivity</div>', unsafe_allow_html=True)
         carrier_cost = st.slider(
             "Assumed Carrier Shipping Cost per Order ($)",
             min_value=5.0,
@@ -445,26 +616,33 @@ with tab3:
             y="Profit/Session ($)",
             color="Variant",
             markers=True,
-            title="Net Profit / Session Sensitivity to Carrier Shipping Inflation",
             color_discrete_map={
                 "Control ($49)": "#94A3B8",
-                "Treatment ($59+Bundle)": "#38BDF8",
+                "Treatment ($59+Bundle)": "#2563EB",
             },
         )
-        fig_sens.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#0B1120",
-            plot_bgcolor="#111827",
+        style_chart(
+            fig_sens,
+            "Net Profit / Session vs. Carrier Shipping Cost",
+            yaxis_title="Profit / Session ($)",
+            xaxis_title="Carrier Cost ($)",
         )
         st.plotly_chart(fig_sens, use_container_width=True)
 
 # ------------------------------------------------------------------
-# TAB 4: Executive Decision Memo & Plain-English Stats Guide
+# VIEW 4: Notes
 # ------------------------------------------------------------------
-with tab4:
-    st.subheader("Executive Decision Memo")
+elif active_view == "Notes":
+    st.markdown('<div class="section-title">Decision Summary</div>', unsafe_allow_html=True)
     target_str = ", ".join(decision_info["target_segments"]) or "None"
     holdout_str = ", ".join(decision_info["holdout_segments"]) or "None"
+
+    accent_map = {
+        "#10B981": "#059669",
+        "#F59E0B": "#B45309",
+        "#F43F5E": "#DC2626",
+    }
+    accent = accent_map.get(decision_info["badge_color"], "#2563EB")
 
     memo_md = f"""# Experiment Decision Memo: Free-Shipping Threshold ($49 vs. $59 + Smart Bundle)
 
@@ -476,10 +654,10 @@ with tab4:
 - **Guardrail Status:** {decision_info['guardrail_status']}
 
 ## 2. Headline Results (Blended)
-- **Conversion Rate:** {cr_row['Control']*100:.2f}% → {cr_row['Treatment']*100:.2f}% ({cr_row['Abs Lift']*100:+.2f} pp, p={cr_row['p_value']:.4f})
-- **Average Order Value (AOV):** ${aov_row['Control']:.2f} → ${aov_row['Treatment']:.2f} (${aov_row['Abs Lift']:+.2f}, p={aov_row['p_value']:.4f})
-- **Return Rate (Guardrail):** {ret_row['Control']*100:.2f}% → {ret_row['Treatment']*100:.2f}% ({ret_row['Abs Lift']*100:+.2f} pp, p={ret_row['p_value']:.4f})
-- **Net Profit / Session:** ${prof_row['Control']:.3f} → ${prof_row['Treatment']:.3f} (${prof_row['Abs Lift']:+.3f}, p={prof_row['p_value']:.4f})
+- **Conversion Rate:** {cr_row['Control']*100:.2f}% -> {cr_row['Treatment']*100:.2f}% ({cr_row['Abs Lift']*100:+.2f} pp, p={cr_row['p_value']:.4f})
+- **Average Order Value (AOV):** ${aov_row['Control']:.2f} -> ${aov_row['Treatment']:.2f} (${aov_row['Abs Lift']:+.2f}, p={aov_row['p_value']:.4f})
+- **Return Rate (Guardrail):** {ret_row['Control']*100:.2f}% -> {ret_row['Treatment']*100:.2f}% ({ret_row['Abs Lift']*100:+.2f} pp, p={ret_row['p_value']:.4f})
+- **Net Profit / Session:** ${prof_row['Control']:.3f} -> ${prof_row['Treatment']:.3f} (${prof_row['Abs Lift']:+.3f}, p={prof_row['p_value']:.4f})
 
 ## 3. Rollout Plan
 - **Roll Out ($59 + Smart Bundle):** {target_str}
@@ -489,13 +667,13 @@ with tab4:
 
     st.markdown(
         f"""
-        <div class="decision-box" style="border-left: 5px solid {decision_info['badge_color']};">
-            <h3 style="margin-top:0; color:{decision_info['badge_color']};">
+        <div class="decision-card" style="border-left: 4px solid {accent};">
+            <h3 style="margin:0 0 6px 0; color:{accent}; font-size:1.05rem;">
                 Decision: {decision_info['decision']}
             </h3>
-            <p style="font-weight:600; color:#F8FAFC; margin-bottom:8px;">{decision_info['headline']}</p>
-            <p style="color:#CBD5E1; margin-bottom:8px;">{decision_info['rationale']}</p>
-            <p style="color:#94A3B8; margin:0;">
+            <p style="font-weight:600; color:#111827; margin-bottom:8px; font-size:0.95rem;">{decision_info['headline']}</p>
+            <p style="color:#4B5563; margin-bottom:10px; font-size:0.9rem; line-height:1.5;">{decision_info['rationale']}</p>
+            <p style="color:#6B7280; margin:0; font-size:0.84rem;">
                 <strong>Target Rollout:</strong> {target_str} &nbsp;|&nbsp;
                 <strong>Holdout:</strong> {holdout_str} &nbsp;|&nbsp;
                 <strong>Guardrails:</strong> {decision_info['guardrail_status']}
@@ -506,38 +684,38 @@ with tab4:
     )
 
     st.download_button(
-        label="Download Executive Memo (.md)",
+        label="Download Decision Memo (.md)",
         data=memo_md,
         file_name="shipping_threshold_ab_decision_memo.md",
         mime="text/markdown",
     )
 
-    st.markdown("---")
-    st.subheader("Plain-English Statistics Guide")
+    st.markdown('<hr class="hairline">', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Statistical Notes &amp; Definitions</div>', unsafe_allow_html=True)
     stats_guides = [
         (
             "p-value",
-            "The p-value measures how likely it is that we would see a difference at least this large purely by random chance if the new $59 threshold actually had zero true effect. A small p-value (< 0.05) gives us confidence the lift or drop is real rather than noise.",
+            "Probability of observing a difference at least as large as the test result purely by random chance under the null hypothesis of no effect. A threshold of alpha = 0.05 is used to flag statistically significant shifts.",
         ),
         (
             "95% Confidence Interval (CI)",
-            "Instead of a single point estimate, the 95% confidence interval gives the plausible range for the true treatment effect. If the interval sits completely above zero (or below zero), the effect is statistically significant at α = 0.05.",
+            "Plausible range for the true treatment effect. If the interval lies entirely above or below zero, the lift or decline is statistically significant at alpha = 0.05.",
         ),
         (
             "Sample Ratio Mismatch (SRM)",
-            "SRM checks whether the observed Control vs. Treatment user counts match the intended 50/50 split using a Chi-Square test. If SRM fails (p < 0.01), a tracking, caching, or routing bug biased the groups—making all downstream p-values invalid.",
+            "Chi-square goodness-of-fit test verifying that observed Control and Treatment counts match the intended 50/50 split. An SRM failure (p < 0.01) indicates tracking, caching, or routing bias that invalidates downstream lift estimates.",
         ),
         (
             "Guardrail Metrics",
-            "Guardrail metrics (like Return Rate and Net Profit/Session) protect the business from optimizing one vanity number—such as AOV—at the expense of customer satisfaction or unit margins. Even if AOV jumps, a spike in returns can wipe out profit.",
+            "Secondary metrics such as Return Rate tracked alongside Net Profit per Session to ensure AOV gains do not come from order padding and elevated returns.",
         ),
         (
-            "Simpson's Paradox & Heterogeneous Treatment Effects",
-            "Blended averages can hide or even reverse what is happening inside key customer segments. Here, Repeat buyers respond profitably to the $59 smart bundle while New Mobile buyers abandon carts, making a targeted rollout far superior to an all-or-nothing launch.",
+            "Heterogeneous Treatment Effects (Simpson's Paradox)",
+            "Aggregate averages can mask opposite-direction effects across customer segments. Here, Repeat buyers respond profitably to the $59 bundle prompt while New Mobile buyers abandon carts, making a targeted rollout preferable to a global launch.",
         ),
     ]
     for title, body in stats_guides:
         st.markdown(
-            f'<div class="guide-card"><h4>{title}</h4><p>{body}</p></div>',
+            f'<div class="note-card"><h4>{title}</h4><p>{body}</p></div>',
             unsafe_allow_html=True,
         )
